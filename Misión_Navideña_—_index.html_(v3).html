@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Misión Navideña // Acceso Restringido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne surface ramp */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-hover: #eab96f;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: var(--primary);
+
+      /* Terminal traffic-light dots */
+      --dot-close: #ff5f56;
+      --dot-minimize: #ffbd2e;
+      --dot-expand: #27c93f;
+
+      /* Fonts (user-requested monospace across the terminal interface) */
+      --font-headline: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-body: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-label: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.375rem, 1.15rem + 1.2vw, 1.875rem);
+      --headline-size: clamp(1.15rem, 1rem + 0.6vw, 1.375rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.0625rem);
+      --body-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape & sizes */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --dot-size: 0.75rem;
+      --touch-min: 2.75rem;
+      --window-max-w: 38.75rem;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --window-shadow: 0 24px 60px rgba(3, 6, 14, 0.65);
+      --brass-glow: radial-gradient(circle at 85% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --sky-glow: radial-gradient(circle at 12% 88%, rgba(124, 196, 232, 0.06), transparent 45%);
+      --error-tint: color-mix(in srgb, var(--error) 10%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 11%, transparent);
+      --positive-border: color-mix(in srgb, var(--positive) 38%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 35%, transparent);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--background);
+      background-image: var(--brass-glow), var(--sky-glow);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      place-items: center;
+      padding: var(--space-lg);
+    }
+
+    .page-grid {
+      width: 100%;
+      max-width: var(--window-max-w);
+      margin: 0 auto;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Terminal window frame */
+    .terminal-window {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight), var(--window-shadow);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .traffic-dot {
+      width: var(--dot-size);
+      height: var(--dot-size);
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    .dot-close {
+      background-color: var(--dot-close);
+    }
+
+    .dot-minimize {
+      background-color: var(--dot-minimize);
+    }
+
+    .dot-expand {
+      background-color: var(--dot-expand);
+    }
+
+    .terminal-session {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .terminal-body {
+      padding: var(--space-xl);
+    }
+
+    /* Screen visibility & gentle reveal */
+    .screen {
+      display: none;
+    }
+
+    .screen.is-active {
+      display: block;
+      animation: screenReveal var(--dur-long) var(--ease-out) both;
+    }
+
+    @keyframes screenReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Typography */
+    .classification-kicker {
+      margin: 0 0 var(--space-sm) 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .classification-kicker.is-verified {
+      color: var(--tertiary);
+    }
+
+    .classification-kicker.is-authorized {
+      color: var(--positive);
+    }
+
+    .screen-title {
+      margin: 0 0 var(--space-md) 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .status-check {
+      color: var(--positive);
+    }
+
+    .lead-copy {
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+      max-width: 60ch;
+    }
+
+    .sub-copy {
+      margin: 0 0 var(--space-lg) 0;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+
+    /* Form */
+    .auth-form {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: var(--touch-min);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.4;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .input-control::placeholder {
+      color: var(--secondary);
+      opacity: 1;
+    }
+
+    .input-control:hover {
+      border-color: var(--tertiary);
+    }
+
+    .input-control:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      border-color: var(--primary);
+    }
+
+    .input-control.is-error {
+      border-color: var(--error);
+    }
+
+    /* Password wrapper with eye toggle */
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .password-wrap .input-control {
+      padding-right: 3.25rem;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      min-width: var(--touch-min);
+      min-height: var(--touch-min);
+      padding: 0 var(--space-sm);
+      background: transparent;
+      border: none;
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .eye-toggle:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+
+    .eye-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .eye-toggle:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+      color: var(--primary);
+    }
+
+    .eye-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      display: block;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Error panel */
+    .error-box {
+      padding: var(--space-md);
+      background-color: var(--error-tint);
+      border: 1px solid var(--error-border);
+      border-left: 3px solid var(--error);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .error-box[hidden] {
+      display: none;
+    }
+
+    .error-heading {
+      margin: 0;
+      font-size: var(--body-size);
+      font-weight: 700;
+      letter-spacing: var(--label-tracking);
+      color: var(--error);
+    }
+
+    .error-line {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    /* Buttons */
+    .btn-primary,
+    .btn-secondary {
+      min-height: var(--touch-min);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: var(--space-xs);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: var(--space-lg);
+      background-color: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .terminal-footnote {
+      margin: var(--space-lg) 0 0 0;
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Recessed clue well for Screens 2 and 3 */
+    .clue-well {
+      margin-top: var(--space-lg);
+      padding: var(--space-lg);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .clue-well.is-final {
+      border-color: var(--brass-border);
+      background-color: var(--background);
+    }
+
+    .clue-heading {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .clue-well.is-final .clue-heading {
+      color: var(--primary);
+    }
+
+    .clue-verse {
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.7;
+    }
+
+    .blanks-display {
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--primary);
+      text-align: center;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .blanks-caption {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .mission-done-note {
+      margin: 0;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--positive);
+    }
+
+    .force-quote {
+      margin: var(--space-lg) 0 0 0;
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      font-style: italic;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+
+    /* Mobile adaptation */
+    @media (max-width: 640px) {
+      body {
+        padding: var(--space-sm);
+        align-items: center;
+      }
+
+      .terminal-body {
+        padding: var(--space-lg) var(--space-md);
+      }
+
+      .clue-well {
+        padding: var(--space-md);
+      }
+
+      .blanks-display {
+        font-size: var(--subhead-size);
+        letter-spacing: 0.1em;
+        padding: var(--space-sm) var(--space-xs);
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <section class="terminal-window" aria-label="Sistema terminal de acceso">
+      <div class="terminal-bar">
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="traffic-dot dot-close"></span>
+          <span class="traffic-dot dot-minimize"></span>
+          <span class="traffic-dot dot-expand"></span>
+        </div>
+        <span class="terminal-session" id="session-status">TERMINAL // ACCESO_SEGURO</span>
+      </div>
+
+      <div class="terminal-body">
+        <!-- PANTALLA 1: LOGIN -->
+        <section id="screen-login" class="screen is-active" aria-labelledby="login-title">
+          <p class="classification-kicker">MISIÓN NAVIDEÑA // CLASIFICADO // 001</p>
+          <h1 id="login-title" class="screen-title">ACCESO RESTRINGIDO</h1>
+          <p class="lead-copy">Parece que necesitas las credenciales para entrar en este sistema.</p>
+          <p class="sub-copy">Dos llaves. Un solo acceso.</p>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="field-group">
+              <label for="username" class="field-label">NOMBRE DE USUARIO</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                class="input-control"
+                placeholder="Introduce la primera llave"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="password" class="field-label">CONTRASEÑA</label>
+              <div class="password-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  class="input-control"
+                  placeholder="Introduce la segunda llave"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="eye-toggle"
+                  aria-label="Mostrar contraseña"
+                  aria-pressed="false"
+                >
+                  <svg id="icon-eye-open" class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg id="icon-eye-closed" class="eye-icon is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                    <line x1="2" y1="2" x2="22" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="error-box" class="error-box" role="alert" aria-live="polite" hidden>
+              <p id="error-heading" class="error-heading">ACCESO DENEGADO.</p>
+              <p id="error-body" class="error-line"></p>
+              <p id="error-extra" class="error-line"></p>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn-primary">ACCEDER</button>
+          </form>
+
+          <p class="terminal-footnote">Si estás seguro de querer continuar, buena suerte.</p>
+        </section>
+
+        <!-- PANTALLA 2: IDENTIDAD PARCIALMENTE VERIFICADA -->
+        <section id="screen-partial" class="screen" aria-labelledby="partial-title" tabindex="-1">
+          <p class="classification-kicker is-verified">IDENTIDAD PARCIALMENTE VERIFICADA // 002</p>
+          <h2 id="partial-title" class="screen-title">PRIMERA LLAVE ACEPTADA <span class="status-check" aria-hidden="true">✓</span></h2>
+          <p class="lead-copy">
+            La primera llave ya has encontrado, pero el camino aún no ha terminado.
+            Una sola llave no abre esta puerta: la segunda te espera, y la pista está abierta.
+          </p>
+
+          <div class="clue-well">
+            <h3 class="clue-heading">SEGUNDA LLAVE:</h3>
+            <p class="clue-verse">
+              Donde el agua gira sin parar, y la ropa entra sucia para luego cambiar.
+              El tiempo da vueltas, el tambor también, busca allí la segunda llave.
+              ¿Dónde? Tú sabrás bien.
+            </p>
+            <div class="blanks-display" aria-label="Palabra secreta de ocho letras">_ _ _ _ _ _ _ _</div>
+            <p class="blanks-caption">Ocho letras. El lugar donde debes buscar.</p>
+          </div>
+
+          <button type="button" id="back-btn" class="btn-secondary">VOLVER AL ACCESO</button>
+        </section>
+
+        <!-- PANTALLA 3: ACCESO AUTORIZADO -->
+        <section id="screen-success" class="screen" aria-labelledby="success-title" tabindex="-1">
+          <p class="classification-kicker is-authorized">ACCESO AUTORIZADO // MISIÓN COMPLETADA</p>
+          <h2 id="success-title" class="screen-title">HAS SUPERADO LA PRUEBA.</h2>
+          <p class="lead-copy">Las dos llaves han sido reconocidas. El sistema ha sido desbloqueado.</p>
+
+          <div class="clue-well is-final">
+            <h3 class="clue-heading">ÚLTIMA PISTA</h3>
+            <p class="clue-verse">
+              Tu regalo no está entre las estrellas, está mucho más cerca, tras otras huellas.
+            </p>
+            <p class="clue-verse">
+              Busca donde viven mundos de blanco y negro, hechos de sonidos, emociones y misterio.
+              Allí donde los dedos acarician, los oídos escuchan y los corazones palpitan.
+            </p>
+            <div class="blanks-display" aria-label="Palabra secreta de cinco letras">_ _ _ _ _</div>
+            <p class="blanks-caption">Cinco letras. El lugar donde te espera el regalo.</p>
+            <p class="mission-done-note">Cuando lo encuentres, la misión estará completada.</p>
+          </div>
+
+          <p class="force-quote">May the Force be with you.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const USERNAME = `SHERLOCKHOLMESERO`;
+    const PASSWORD = `SERIE253`;
+
+    function getElements() {
+      return {
+        loginForm: document.getElementById(`login-form`),
+        usernameInput: document.getElementById(`username`),
+        passwordInput: document.getElementById(`password`),
+        togglePasswordBtn: document.getElementById(`toggle-password`),
+        eyeOpenIcon: document.getElementById(`icon-eye-open`),
+        eyeClosedIcon: document.getElementById(`icon-eye-closed`),
+        errorBox: document.getElementById(`error-box`),
+        errorHeading: document.getElementById(`error-heading`),
+        errorBody: document.getElementById(`error-body`),
+        errorExtra: document.getElementById(`error-extra`),
+        backBtn: document.getElementById(`back-btn`),
+        screenLogin: document.getElementById(`screen-login`),
+        screenPartial: document.getElementById(`screen-partial`),
+        screenSuccess: document.getElementById(`screen-success`),
+        sessionStatus: document.getElementById(`session-status`)
+      };
+    }
+
+    function showScreen(targetScreen, sessionText) {
+      const els = getElements();
+      const screens = [els.screenLogin, els.screenPartial, els.screenSuccess];
+      for (let i = 0; i < screens.length; i += 1) {
+        const s = screens[i];
+        if (s) {
+          s.classList.remove(`is-active`);
+        }
+      }
+      if (targetScreen) {
+        targetScreen.classList.add(`is-active`);
+        if (targetScreen !== els.screenLogin && typeof targetScreen.focus === `function`) {
+          targetScreen.focus({ preventScroll: true });
+        }
+      }
+      if (els.sessionStatus && sessionText) {
+        els.sessionStatus.textContent = sessionText;
+      }
+    }
+
+    function hideError() {
+      const els = getElements();
+      if (els.errorBox) {
+        els.errorBox.hidden = true;
+      }
+      if (els.usernameInput) {
+        els.usernameInput.classList.remove(`is-error`);
+      }
+      if (els.passwordInput) {
+        els.passwordInput.classList.remove(`is-error`);
+      }
+    }
+
+    function showError(headingText, primaryLine, extraLine, invalidField) {
+      const els = getElements();
+      if (els.errorHeading) {
+        els.errorHeading.textContent = headingText;
+      }
+      if (els.errorBody) {
+        els.errorBody.textContent = primaryLine;
+      }
+      if (els.errorExtra) {
+        if (extraLine) {
+          els.errorExtra.textContent = extraLine;
+          els.errorExtra.classList.remove(`is-hidden`);
+        } else {
+          els.errorExtra.textContent = ``;
+          els.errorExtra.classList.add(`is-hidden`);
+        }
+      }
+      if (els.errorBox) {
+        els.errorBox.hidden = false;
+      }
+      if (els.usernameInput) {
+        els.usernameInput.classList.toggle(`is-error`, invalidField === `username`);
+      }
+      if (els.passwordInput) {
+        els.passwordInput.classList.toggle(`is-error`, invalidField === `password`);
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const els = getElements();
+      if (!els.passwordInput || !els.togglePasswordBtn) return;
+
+      const isCurrentlyHidden = els.passwordInput.type === `password`;
+      els.passwordInput.type = isCurrentlyHidden ? `text` : `password`;
+      els.togglePasswordBtn.setAttribute(`aria-pressed`, isCurrentlyHidden ? `true` : `false`);
+      els.togglePasswordBtn.setAttribute(
+        `aria-label`,
+        isCurrentlyHidden ? `Ocultar contraseña` : `Mostrar contraseña`
+      );
+
+      if (els.eyeOpenIcon) {
+        els.eyeOpenIcon.classList.toggle(`is-hidden`, isCurrentlyHidden);
+      }
+      if (els.eyeClosedIcon) {
+        els.eyeClosedIcon.classList.toggle(`is-hidden`, !isCurrentlyHidden);
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const els = getElements();
+      if (!els.usernameInput || !els.passwordInput) return;
+
+      const enteredUser = els.usernameInput.value.trim().toUpperCase();
+      const enteredPass = els.passwordInput.value.trim().toUpperCase();
+
+      if (enteredUser !== USERNAME) {
+        showError(
+          `ACCESO DENEGADO.`,
+          `La primera llave no es correcta.`,
+          `Quizá aún no has encontrado lo que el frío protege.`,
+          `username`
+        );
+        return;
+      }
+
+      if (enteredPass === ``) {
+        hideError();
+        showScreen(els.screenPartial, `TERMINAL // VERIFICACIÓN_PARCIAL`);
+        return;
+      }
+
+      if (enteredPass !== PASSWORD) {
+        showError(
+          `ACCESO DENEGADO.`,
+          `Esta llave no abre el portal: quizá la pista se entendió mal. Vuelve al principio y vuelve a empezar, pues la respuesta ahí te espera sin dudar.`,
+          ``,
+          `password`
+        );
+        return;
+      }
+
+      hideError();
+      if (els.passwordInput.type === `text`) {
+        togglePasswordVisibility();
+      }
+      showScreen(els.screenSuccess, `TERMINAL // MISIÓN_COMPLETADA`);
+    }
+
+    function handleBackToLogin() {
+      const els = getElements();
+      hideError();
+      if (els.passwordInput) {
+        els.passwordInput.value = ``;
+        if (els.passwordInput.type === `text`) {
+          togglePasswordVisibility();
+        }
+      }
+      showScreen(els.screenLogin, `TERMINAL // ACCESO_SEGURO`);
+      if (els.passwordInput && typeof els.passwordInput.focus === `function`) {
+        els.passwordInput.focus();
+      }
+    }
+
+    function initApp() {
+      const els = getElements();
+
+      if (els.loginForm) {
+        els.loginForm.addEventListener(`submit`, handleLoginSubmit);
+      }
+      if (els.togglePasswordBtn) {
+        els.togglePasswordBtn.addEventListener(`click`, togglePasswordVisibility);
+      }
+      if (els.backBtn) {
+        els.backBtn.addEventListener(`click`, handleBackToLogin);
+      }
+      if (els.usernameInput) {
+        els.usernameInput.addEventListener(`input`, hideError);
+      }
+      if (els.passwordInput) {
+        els.passwordInput.addEventListener(`input`, hideError);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
